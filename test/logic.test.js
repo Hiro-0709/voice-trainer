@@ -18,14 +18,15 @@ eq(L.streak({ '2026-12-28': c, '2026-12-26': c }, L.setRest(sun, D, 3), D), 2, '
 eq(L.setRest([{ from: D, wd: 1 }], D, null), [{ from: D, wd: null }], '同じ日に変えたら置き換え');
 eq(L.addCourse({ course: 'take' }, 'ume').course, 'take', '重いコースを残す'); eq(L.addCourse({ throat: true }, 'part'), { throat: true, course: 'part' }, '喉の印は残る');
 // 呼吸
-eq(L.breathAt(0, 15).phase, 'ready', '準備'); eq(L.breathAt(5, 15).phase, 'inhale', '吸う'); eq(L.breathAt(8, 15).phase, 'exhale', '吐く'); eq(L.breathAt(23, 15).phase, 'rest', '休む');
-eq(L.breathAt(28, 15).set, 2, '2セット目'); eq(L.breathAt(999, 15).set, 4, '最後のセットで止まる');
+eq(L.breathAt(0, 15, 2).phase, 'ready', '準備'); eq(L.breathAt(5, 15, 2).phase, 'inhale', '吸う'); eq(L.breathAt(8, 15, 2).phase, 'exhale', '吐く'); eq(L.breathAt(23, 15, 2).phase, 'rest', '休む');
+eq(L.breathAt(28, 15, 2).set, 2, '2セット目'); eq(L.breathAt(999, 15, 2).set, 2, '最後のセットで止まる');
 // 半音ずつ上がって折り返す
 let o = { offset: 0, dir: 1 }, seq = [0]; for (let i = 0; i < 15; i++) { o = L.nextKey(o.offset, o.dir, 7); seq.push(o.offset); }
 eq(seq, [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0, 1], '折り返し');
-// コースの長さが表示の分数と合っているか（吐く長さ 8〜20秒のどれでも ±1分）
+eq([0, 1, 2, 3].map(i => L.turn(L.addDays('2026-12-30', i), 3)).every((v, i, a) => !i || v === (a[i - 1] + 1) % 3), true, 'ドリルは日替わり');
+// コースの長さが表示の分数と合っているか（吐く長さのどれでも ±0.7分）
 for (const k in COURSES) for (const ex of [8, 15, 20]) {
-  const s = COURSES[k].steps.reduce((a, id) => a + (id === 'breath' ? L.breathTotal(ex) : STEPS[id].sec), 0) / 60;
-  eq(Math.abs(s - COURSES[k].min) <= 1, true, COURSES[k].name + ' の時間 ' + s);
+  const s = COURSES[k].steps.reduce((a, [id, n]) => a + (id === 'breath' ? L.breathTotal(ex, n) : n), 0) / 60;
+  eq(Math.abs(s - COURSES[k].min) <= 0.7, true, COURSES[k].min + '分コースの時間 ' + s);
 }
 print(ng ? ng + '件 失敗' : n + '件 すべて合格'); if (ng) quit(1);

@@ -33,6 +33,10 @@ const Store = (() => {
   }
   const listRecs = async () => (await tx('readonly', r => r.getAll())).sort((a, b) => b.at - a.at);
   const getAudio = async rec => new Blob([await tx('readonly', (r, a) => a.get(rec.id))], { type: rec.mime });
-  const delRec = id => tx('readwrite', (r, a) => { r.delete(id); a.delete(id); });
-  return { settings, log, saveSettings, saveLog, addRec, listRecs, getAudio, delRec };
+  const delRec = id => tx('readwrite', (r, a) => { r.delete(id); a.delete(id); a.delete(id + ':pitch'); });
+  const updateRec = rec => tx('readwrite', r => r.put(rec));
+  // 音程の解析結果は、音声と同じ場所に「id:pitch」の名前で置く（2回目から待たずに開ける）
+  const getPitch = id => tx('readonly', (r, a) => a.get(id + ':pitch'));
+  const putPitch = (id, v) => tx('readwrite', (r, a) => a.put(v, id + ':pitch'));
+  return { settings, log, saveSettings, saveLog, addRec, listRecs, getAudio, delRec, updateRec, getPitch, putPitch };
 })();

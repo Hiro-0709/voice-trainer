@@ -45,12 +45,12 @@ const Logic = (() => {
   }
 
   // 呼吸ガイド：経過秒 → いま何をする時間か
-  const BREATH = { ready: 5, inhale: 3, rest: 5, sets: 4 };
-  const breathTotal = ex => BREATH.ready + BREATH.sets * (BREATH.inhale + ex + BREATH.rest);
-  function breathAt(t, ex) {
+  const BREATH = { ready: 5, inhale: 3, rest: 5 };
+  const breathTotal = (ex, sets) => BREATH.ready + sets * (BREATH.inhale + ex + BREATH.rest);
+  function breathAt(t, ex, sets) {
     if (t < BREATH.ready) return { phase: 'ready', left: BREATH.ready - t, p: t / BREATH.ready, set: 1 };
     const cyc = BREATH.inhale + ex + BREATH.rest;
-    t = Math.min(t, breathTotal(ex) - 0.001) - BREATH.ready;
+    t = Math.min(t, breathTotal(ex, sets) - 0.001) - BREATH.ready;
     const set = Math.floor(t / cyc) + 1;
     let u = t % cyc;
     if (u < BREATH.inhale) return { phase: 'inhale', left: BREATH.inhale - u, p: u / BREATH.inhale, set };
@@ -66,7 +66,9 @@ const Logic = (() => {
     else if (offset + dir < 0) dir = 1;
     return { offset: offset + dir, dir };
   }
+  // 日ごとに 0,1,2,0,1,2… と回る番号（今日のドリル選び）
+  const turn = (k, n) => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5) % n; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  return { NAMES, FIVE, noteName, freq, mmss, dayKey, toDate, addDays, isRestDay, setRest, addCourse, streak, BREATH, breathTotal, breathAt, nextKey, clamp };
+  return { NAMES, FIVE, noteName, freq, mmss, dayKey, toDate, addDays, isRestDay, setRest, addCourse, streak, BREATH, breathTotal, breathAt, nextKey, turn, clamp };
 })();

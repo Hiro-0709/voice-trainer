@@ -68,5 +68,6 @@ const Recorder = (() => {
   ['play', 'pause', 'timeupdate'].forEach(n => audio.addEventListener(n, emit));
   audio.addEventListener('ended', halt);
   const seek = (id, t) => { if (current === id) audio.currentTime = t; };
-  return { open, start, stop, close, message, toggle, halt, seek };
+  const time = id => current === id ? audio.currentTime : 0;
+  return { time, open, start, stop, close, message, toggle, halt, seek };
 })();

@@ -1,23 +1,23 @@
 // 練習メニューの文章と時間
 const STEPS = {
-  stretch: { title: '脱力・ストレッチ', sec: 120, cues: [
+  stretch: { title: '脱力・ストレッチ', cues: [
     [0, '肩をすくめて、ストン', '3回くり返す'],
     [30, '首をゆっくり右へ', '10秒キープ'],
     [42, '首をゆっくり左へ', '10秒キープ'],
     [54, '奥歯の少し前をほぐす', '指でぐるぐる。口は軽く開けて'],
     [90, '「はぁ〜」と吐き切る', '大きなため息で、力を抜く'],
   ] },
-  breath: { title: 'ロングブレス', sec: 0 },
-  sovt: { title: 'リップロール', sec: 180 },
-  hum: { title: 'ハミング', sec: 120 },
-  vowel: { title: '母音と音程', sec: 180 },
-  song: { title: '課題曲 1フレーズ', sec: 180 },
-  songFull: { title: '課題曲 通し録音', sec: 900 },
+  breath: { title: 'ロングブレス' },
+  sovt: { title: 'リップロール' },
+  hum: { title: 'ハミング' },
+  vowel: { title: '母音と音程' },
+  song: { title: '課題曲 1フレーズ' },
 };
+// steps は [ステップ, 秒数]。breath は秒数のかわりに、くり返すセット数
+// 名前（ume / take）は保存済みの記録で使っているので変えない。昔の「松」の記録も matsu のまま残る
 const COURSES = {
-  ume: { name: '梅', min: 5, when: '残業・疲れた日', steps: ['stretch', 'sovt'] },
-  take: { name: '竹', min: 15, when: 'いつもの日', steps: ['stretch', 'breath', 'sovt', 'hum', 'vowel', 'song'] },
-  matsu: { name: '松', min: 27, when: '余裕がある日', steps: ['stretch', 'breath', 'sovt', 'hum', 'vowel', 'songFull'] },
+  ume: { min: 5, about: '脱力とリップロール', steps: [['stretch', 120], ['sovt', 180]] },
+  take: { min: 10, about: '声づくりから課題曲まで', steps: [['stretch', 60], ['breath', 2], ['sovt', 120], ['hum', 75], ['vowel', 120], ['song', 180]] },
 };
 const DRILLS = [
   { tab: '母音スライド', say: 'い → え → あ → お → う', tip: 'ひと息で、なめらかに', off: 5, scale: false },
@@ -25,3 +25,13 @@ const DRILLS = [
   { tab: '高音の母音', say: '「あ」は「お」寄り、「い」は「え」寄り', tip: '口の中を縦に。少し丸める', off: 9, scale: false },
 ];
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+// 直すところ（1回に1つだけ）と、撮り直すときに画面に出すひと言
+const POINTS = [
+  ['音程が低い', '少し上から、そっと音に乗せる'],
+  ['リズムが走る', '裏拍を感じて、待ってから歌う'],
+  ['しゃくり', '少し上から着地する'],
+  ['アゴが上がる', '目線を少し下げる'],
+  ['語尾が下がる', '切り終わるまで、息と姿勢を保つ'],
+  ['声の力み', '肩を落として、息に乗せる'],
+  ['母音のズレ', '口の中を縦に、響きは前に'],
+];

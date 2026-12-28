@@ -1,7 +1,7 @@
 {
   "name": "ボイトレ",
   "short_name": "ボイトレ",
-  "description": "毎日15分・小声でできるボイストレーニング",
+  "description": "毎日5分・10分・小声でできるボイストレーニング",
   "lang": "ja",
   "id": "./",
   "start_url": "./",
