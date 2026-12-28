@@ -1,0 +1,112 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f0f1, #2b2029);
+  --card: light-dark(#ffffff, #3a2c37);
+  --ink: light-dark(#33222f, #f7ecee);
+  --sub: light-dark(#6d5866, #c9b3c0);
+  --line: light-dark(#dccdd5, #55424f);
+  --accent: light-dark(#a8405c, #f4a3ae);
+  --on: light-dark(#ffffff, #34202b);
+  --ume: #f0a7b4; --take: #a9c98c; --matsu: #4f8a72;
+  --tabs: 58px; --throat: 44px;
+  --sab: env(safe-area-inset-bottom, 0px); --sat: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Hiragino Maru Gothic ProN", ui-rounded, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; overflow-x: clip; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 26px; line-height: 1.25; } h2 { font-size: 18px; }
+.sub { color: var(--sub); font-size: 14px; }
+
+main { max-width: 520px; margin: auto; padding: calc(var(--sat) + 18px) 18px calc(var(--sab) + var(--tabs) + var(--throat) + 28px); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+.icon svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 下の固定エリア：練習の操作 → 喉ボタン → タブ */
+#dock { position: fixed; inset: auto 0 0; z-index: 30; background: var(--bg); padding-bottom: var(--sab); border-top: 1px solid var(--line); }
+#dock > * { max-width: 520px; margin: auto; }
+#throat { display: block; width: 100%; height: var(--throat); font-size: 14px; color: var(--accent); }
+#tabs { display: grid; grid-template-columns: repeat(3, 1fr); height: var(--tabs); border-top: 1px solid var(--line); }
+#tabs button { font-size: 12px; color: var(--sub); display: grid; place-content: center; justify-items: center; line-height: 1.4; }
+#tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+#tabs .on { color: var(--accent); font-weight: 700; }
+#controls:empty { display: none; }
+#controls { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 12px 18px 4px; }
+
+.btn { min-height: 56px; border-radius: 28px; background: var(--accent); color: var(--on); font-weight: 700; font-size: 17px; padding: 0 22px; width: 100%; }
+.btn.quiet { background: var(--card); color: var(--ink); }
+.btn.small { min-height: 44px; font-size: 15px; width: auto; padding: 0 18px; }
+.btn.round { padding: 0; } .btn.round svg { width: 22px; fill: currentColor; vertical-align: middle; }
+.btn:disabled { opacity: .45; }
+.ready { animation: ready 1.4s ease-in-out infinite alternate; }
+@keyframes ready { to { filter: brightness(1.15); transform: scale(1.02); } }
+.col { display: grid; gap: 12px; } .row { display: flex; gap: 10px; align-items: center; } .row > .btn { flex: 1; }
+
+/* ホーム */
+.streak b { font-size: 44px; line-height: 1; margin-right: 4px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 14px 0 20px; text-align: center; font-size: 13px; color: var(--sub); }
+.week i { display: block; width: 26px; height: 26px; border-radius: 50%; margin: 3px auto 0; border: 1.5px solid var(--line); }
+.week .part, .week .ume { background: var(--ume); border-color: var(--ume); } .week .take { background: var(--take); border-color: var(--take); } .week .matsu { background: var(--matsu); border-color: var(--matsu); }
+.week .part { background: linear-gradient(0deg, var(--ume) 50%, transparent 50%); }
+.week .rest { border-style: dashed; border-color: var(--sub); } .week .throat { border: 4px double var(--accent); }
+.week .now { color: var(--ink); font-weight: 700; }
+.courses { display: grid; gap: 10px; }
+.course { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; text-align: left; border-radius: 26px; padding: 0 22px; color: #2c1c27; width: 100%; }
+.course b { font-size: 40px; line-height: 1; } .course strong { font-size: 22px; } .course.ume { background: var(--ume); min-height: 92px; } .course.take { background: var(--take); min-height: 124px; } .course.matsu { background: var(--matsu); min-height: 156px; color: #fff; }
+.note { background: var(--card); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; }
+
+/* 練習 */
+.bars { display: flex; gap: 5px; margin-bottom: 18px; } .bars i { height: 5px; flex: 1; border-radius: 3px; background: var(--line); } .bars .on { background: var(--accent); }
+body.practice main { padding-bottom: calc(var(--sab) + var(--throat) + 100px); }
+.clock { font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.cue { text-align: center; min-height: 270px; display: grid; place-content: center; gap: 8px; }
+.cue strong { font-size: 30px; line-height: 1.35; }
+.orb { width: min(66vw, 270px); aspect-ratio: 1; margin: 12px auto; display: grid; place-items: center; position: relative; }
+.orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--line); }
+.orb i { position: absolute; inset: 0; border-radius: 50%; background: var(--accent); opacity: .32; transform: scale(var(--s, .35)); }
+.orb div { position: relative; text-align: center; } .orb b { display: block; font-size: 46px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wave { width: 100%; height: 190px; margin: 6px 0; } .wave path { fill: none; stroke: var(--line); stroke-width: 6; stroke-linecap: round; } .wave circle { fill: var(--accent); }
+.center { text-align: center; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--card); border-radius: 22px; padding: 4px; margin-bottom: 14px; }
+.seg button { min-height: 44px; border-radius: 18px; font-size: 14px; color: var(--sub); } .seg .on { background: var(--accent); color: var(--on); font-weight: 700; }
+.stairs { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; height: 130px; align-items: end; margin: 14px 0; }
+.stairs i { background: var(--card); border-radius: 8px; font-style: normal; font-size: 13px; text-align: center; padding-top: 5px; } .stairs .on { background: var(--accent); color: var(--on); }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; } .stepper button { width: 48px; height: 48px; border-radius: 50%; background: var(--card); font-size: 24px; line-height: 1; } .stepper b { font-size: 20px; min-width: 92px; text-align: center; }
+.big { font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center; margin: 18px 0 6px; }
+
+/* 鍵盤 */
+.piano { position: relative; height: 210px; margin: 14px 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.piano button { position: absolute; top: 0; touch-action: none; display: flex; align-items: end; justify-content: center; padding-bottom: 10px; font-size: 13px; }
+.piano .w { height: 100%; background: #fffafa; color: #6d5866; border: 1px solid #cdbcc6; border-radius: 0 0 10px 10px; } .piano .k { height: 60%; background: #3a2735; border-radius: 0 0 8px 8px; z-index: 2; border: 1px solid #1f141c; }
+.piano .sel { box-shadow: inset 0 -7px var(--ume); } .piano .down, .piano .lit { background: #f0a7b4; }
+
+/* 録音一覧 */
+.rec { background: var(--card); border-radius: 18px; padding: 12px 14px; display: grid; grid-template-columns: 48px 1fr 44px; gap: 4px 12px; align-items: center; }
+.rec .play { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--on); } .rec .play svg { width: 20px; fill: currentColor; vertical-align: middle; }
+.rec input { grid-column: 1 / -1; } .rec .del { min-height: 44px; font-size: 13px; color: var(--sub); } .rec .del.sure { color: var(--accent); font-weight: 700; } .rec p { overflow-wrap: anywhere; }
+.rec.solo { grid-template-columns: 48px 1fr; }
+input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); margin: 0; }
+
+/* 録音中の画面・下から出るシート */
+.over { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 20px 20px calc(var(--sab) + var(--throat) + 20px); }
+.over .t { font-size: 60px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; } .over .btn { width: 240px; margin-top: 26px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: #e0485f; animation: blink 1.6s ease-in-out infinite; } @keyframes blink { 50% { opacity: .3; } }
+.sheet { position: fixed; inset: 0; z-index: 25; background: #0008; display: grid; align-items: end; justify-items: center; }
+.sheet > div { background: var(--bg); width: 100%; max-width: 520px; max-height: 92%; overflow-y: auto; border-radius: 28px 28px 0 0; padding: 26px 20px calc(var(--sab) + var(--throat) + var(--tabs) + 24px); display: grid; gap: 14px; }
+body.practice .sheet > div, body.plain .sheet > div { padding-bottom: calc(var(--sab) + var(--throat) + 24px); }
+.sheet ul { margin: 0; padding-left: 1.3em; }
+
+.postures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .postures figure { margin: 0; text-align: center; } .postures svg { width: 100%; max-height: 210px; }
+.postures figcaption { font-size: 13px; line-height: 1.5; } .postures figcaption b { display: block; font-size: 15px; }
+.plumb { stroke: var(--sub); stroke-dasharray: 4 5; stroke-width: 1.5; } .body { fill: none; stroke: var(--ume); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; } .good .body { stroke: var(--take); } .foot { stroke-width: 9; } .head { fill: var(--ume); } .good .head { fill: var(--take); } .dot2, .postures .dot { fill: #33222f; animation: none; }
+
+.set { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.set > span { flex: 1; } .set small { display: block; color: var(--sub); font-size: 13px; line-height: 1.4; } .set input[type=text], .set select { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; width: 56%; font-size: 16px; } .set input[type=range] { width: 50%; }
+.set input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--accent); }
+@media (max-height: 640px) { .cue { min-height: 180px; } .orb { width: 190px; } .wave { height: 140px; } }
+@media (prefers-reduced-motion: reduce) { .ready, .dot { animation: none; } }
