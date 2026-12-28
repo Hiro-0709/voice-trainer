@@ -1,6 +1,6 @@
 // 保存。すべてこの端末の中だけ（外部には送らない）
 const Store = (() => {
-  const DEF = { base: 48, exhale: 15, bpm: 90, night: false, voice: true, guide: true, vol: 0.7, song: '', phrase: '', rests: [], onboarded: false };
+  const DEF = { base: 48, exhale: 15, bpm: 90, night: false, voice: true, guide: true, vol: 0.7, song: '', phrase: '', songkey: '', breath: '', since: '', pins: {}, mbpm: 80, mbeats: 4, moff: false, mmute: false, gap: {}, rests: [], onboarded: false };
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem('vt.' + k)) ?? d; } catch { return d; } };
   const put = (k, v) => { try { localStorage.setItem('vt.' + k, JSON.stringify(v)); return true; } catch { return false; } };
   const settings = { ...DEF, ...get('settings', {}) };

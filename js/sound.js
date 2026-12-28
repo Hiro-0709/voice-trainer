@@ -2,7 +2,7 @@
 const Sound = (() => {
   let ctx, master, wave;
   const live = new Set();
-  let player = null;
+  let player = null, resting = false;
 
   // iPhone は「触った瞬間」にしか音を許可しないので、タップのたびに呼ぶ
   function unlock() {
@@ -17,6 +17,7 @@ const Sound = (() => {
         session('playback');
         volume();
       }
+      if (resting) { resting = false; session('playback'); }
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
     } catch (e) { console.warn(e); }
     return ctx;
@@ -73,7 +74,10 @@ const Sound = (() => {
     v.o.stop(t + up * 2 + 0.05);
   }
   function chime() { if (unlock()) { const t = ctx.currentTime + 0.05; tone(72, t, 0.5, 0.2); tone(79, t + 0.25, 0.9, 0.2); } }
-  function tick() { if (unlock()) tone(84, ctx.currentTime + 0.02, 0.09, 0.2); }
+  function tick(gain = 0.2) { if (unlock()) tone(84, ctx.currentTime + 0.02, 0.09, gain); }
+  // ほかのアプリの音楽を優先する（スキマ時間用）
+  function rest() { resting = true; session('ambient'); try { ctx?.suspend(); } catch {} }
+  const now = () => ctx.currentTime;
 
   // 5音スケールをくり返す。auto なら半音ずつ上がって、7つ上で折り返す
   function playScales(o) {
@@ -116,5 +120,5 @@ const Sound = (() => {
       return true;
     } catch { return false; }
   }
-  return { unlock, session, volume, hold, note, scale, siren, chime, tick, playScales, stopScales, stopAll, say };
+  return { rest, now, tone, unlock, session, volume, hold, note, scale, siren, chime, tick, playScales, stopScales, stopAll, say };
 })();

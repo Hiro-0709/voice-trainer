@@ -39,6 +39,7 @@ const Answer = (() => {
     const chips = pts ? `<h2>直すところを、1つだけ</h2><div class="chips" role="radiogroup">${POINTS.map((p, i) => `<button role="radio" aria-checked="${rec.tag === p[0]}" data-act="point" data-v="${i}">${p[0]}</button>`).join('')}</div>` : '';
     const was = opt.last && opt.was ? `<p class="center">意識したこと：<b>${opt.was[0]}</b></p>` : '';
     const again = opt.again ? `<button class="btn ${opt.must ? '' : 'quiet'}" data-act="ansAgain" ${opt.must && !rec.tag ? 'disabled' : ''}>${opt.must ? 'もう1回だけ録る' : 'もう1回'}</button>` : '';
+    if (opt.next) return `<div class="row">${again}<button class="btn" data-act="ansNext">${opt.next[0]}</button></div><button class="btn quiet" data-act="ansClose">閉じる</button>`;
     return `${chips}${was}<div class="row">${again}<button class="btn ${opt.must ? 'quiet' : ''}" data-act="ansClose">${opt.last ? 'おわり' : '閉じる'}</button></div>`;
   }
 
@@ -136,5 +137,5 @@ const Answer = (() => {
     if (g && A?.px) seek(left(A) + (e.clientX - g.getBoundingClientRect().left - LEFT) / A.px);
   });
   addEventListener('resize', () => draw());
-  return { open, close, isOpen, play, seek, choose, fromList: () => A?.opt.list, again: () => A?.opt.again };
+  return { open, close, isOpen, play, seek, choose, fromList: () => A?.opt.list, again: () => A?.opt.again, next: () => A?.opt.next?.[1] };
 })();

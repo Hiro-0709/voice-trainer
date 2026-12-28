@@ -22,7 +22,7 @@ const Logic = (() => {
     return rests.filter(r => r.from < k).concat({ from: k, wd });
   }
 
-  const RANK = { part: 1, ume: 2, take: 3, matsu: 4 };
+  const RANK = { gap: 0, part: 1, ume: 2, take: 3, matsu: 4 };
   // 1日の記録。軽いコースを後からやっても、重いほうを残す
   function addCourse(entry, course) {
     const e = { ...(entry || {}) };
@@ -68,7 +68,13 @@ const Logic = (() => {
   }
   // 日ごとに 0,1,2,0,1,2… と回る番号（今日のドリル選び）
   const turn = (k, n) => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5) % n; };
+  // カレンダー：その月の日付を、日曜始まりで並べる（前の空きは null）
+  function month(y, m) {
+    const lead = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+    return [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => dayKey(new Date(y, m - 1, i + 1)))];
+  }
+  const daysBetween = (a, b) => { const u = k => Date.UTC(...k.split('-').map((v, i) => i === 1 ? v - 1 : +v)); return Math.round((u(b) - u(a)) / 864e5); };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  return { NAMES, FIVE, noteName, freq, mmss, dayKey, toDate, addDays, isRestDay, setRest, addCourse, streak, BREATH, breathTotal, breathAt, nextKey, turn, clamp };
+  return { NAMES, FIVE, noteName, freq, mmss, dayKey, toDate, addDays, isRestDay, setRest, addCourse, streak, BREATH, breathTotal, breathAt, nextKey, turn, month, daysBetween, clamp };
 })();

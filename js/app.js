@@ -18,8 +18,9 @@ let undoThroat = null;
 /* ---------- 画面の切り替え ---------- */
 function show(v) {
   view = v;
-  Sound.stopAll(); Recorder.halt(); closeSheet(); Answer.close();
-  const plain = ['welcome', 'throat', 'done'].includes(v);
+  Metro.stop(); Sound.stopAll(); Recorder.halt(); closeSheet(); Answer.close();
+  if (v === 'gap') Sound.rest();
+  const plain = ['welcome', 'throat', 'done', 'gap'].includes(v);
   document.body.className = v === 'practice' ? 'practice' : plain ? 'plain' : '';
   $('#tabs').hidden = v === 'practice' || plain;
   $('#throat').hidden = v === 'throat' || v === 'welcome';
@@ -54,22 +55,19 @@ const VIEWS = {
     paint(`<div class="top"><p class="streak"><b>${n}</b>日つづいています</p><button class="icon" data-act="settings" aria-label="設定">${ICON.gear}</button></div>
       <div class="week">${week}</div>
       ${msg ? `<p class="note">${msg}</p>` : ''}
-      <div class="courses">${Object.entries(COURSES).map(([k, c]) => `<button class="course ${k}" data-act="course" data-v="${k}"><b>${c.min}<small>分</small></b><span>${c.about}</span></button>`).join('')}</div>`);
+      <div class="courses">${Object.entries(COURSES).map(([k, c]) => `<button class="course ${k}" data-act="course" data-v="${k}"><b>${c.min}<small>分</small></b><span>${c.about}</span></button>`).join('')}</div>
+      <button class="gapbtn" data-act="tab" data-v="gap"><b>スキマ時間</b><span>声を出さずに、曲を聴いて確認</span></button>`);
   },
   tools() {
-    paint(`<h1 style="margin-bottom:14px">道具</h1><div class="seg"><button data-act="tool" data-v="keys">鍵盤</button><button data-act="tool" data-v="rec">録音</button></div><div id="tool"></div>`);
+    paint(`<h1 style="margin-bottom:14px">道具</h1><div class="seg"><button data-act="tool" data-v="keys">鍵盤</button><button data-act="tool" data-v="rec">録音</button><button data-act="tool" data-v="metro">テンポ</button><button data-act="tool" data-v="vowel">母音</button></div><div id="tool"></div>`);
     document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === tool));
-    tool === 'keys' ? Piano.draw() : $('#tool').innerHTML = `<p class="center" style="margin:26px 0">画面を見ないで歌って、<br>あとから聴き返します。</p><button class="btn" data-act="freeRec">録音する</button>`;
+    if (tool === 'keys') Piano.draw();
+    else if (tool === 'metro') Metro.draw();
+    else if (tool === 'vowel') $('#tool').innerHTML = vowelHTML();
+    else $('#tool').innerHTML = `<p class="center" style="margin:26px 0">画面を見ないで歌って、<br>あとから聴き返します。</p><button class="btn" data-act="freeRec">録音する</button>`;
   },
-  async records() {
-    paint('<h1 style="margin-bottom:14px">録音</h1><div id="list" class="col"></div>');
-    try {
-      const recs = await Store.listRecs();
-      if (view !== 'records') return;
-      lastRec = Object.fromEntries(recs.map(r => [r.id, r]));
-      $('#list').innerHTML = recs.map(r => recHTML(r)).join('') || '<p class="sub">まだ録音はありません。</p>';
-    } catch { if (view === 'records') $('#list').innerHTML = '<p>録音を読み込めませんでした。アプリを開き直してください。プライベートブラウズでは保存できないことがあります。</p>'; }
-  },
+  records() { drawRecords(); },
+  gap() { drawGap(); },
   practice() { drawStep(); },
   done() {
     const n = Logic.streak(Store.log, S.rests, today());
@@ -87,7 +85,7 @@ function recHTML(r) {
   return `<div class="rec" data-id="${r.id}"><button class="play" data-act="play" aria-label="再生">${ICON.play}</button>
     <p>${esc(r.label)}<br><span class="sub">${when}・<span class="pos">${mmss(r.dur)}</span></span></p>
     <button class="del" data-act="del">削除</button>
-    <button class="see" data-act="see">答え合わせ</button><span class="tag">${r.tag ? '直す点：' + esc(r.tag) : ''}</span></div>`;
+    <button class="see" data-act="see">答え合わせ</button><button class="del" data-act="share">書き出す</button><span class="tag">${isDay1(r) ? '<b>Day 1</b>　' : ''}${r.tag ? '直す点：' + esc(r.tag) : ''}</span>${isSong(r) && !isDay1(r) ? '<button class="pin" data-act="pin">Day 1 にする</button>' : ''}</div>`;
 }
 async function playRec(id) {
   const r = lastRec[id];
@@ -110,20 +108,33 @@ async function record(o) {
   Sound.stopAll(); Recorder.halt();
   const me = R = { on: false };
   const el = $('#rec'), alive = () => R === me;
-  const face = (h, btn, act) => { el.innerHTML = h + (btn ? `<button class="btn ${act === 'recCancel' ? 'quiet' : ''}" data-act="${act}">${btn}</button>` : ''); el.hidden = false; };
-  const closeFace = () => { clearInterval(me.timer); el.hidden = true; if (R === me) R = null; };
-  face('<p class="big">マイクを準備しています</p>', 'やめる', 'recCancel');
+  // 何を発音するか（o.say）は、お手本から録音の終わりまで出したままにする
+  const say = o.say ? `<div class="saying">${o.say}</div>` : '';
+  const face = (h, btn, act) => { el.innerHTML = say + h + (btn ? `<button class="btn ${act === 'recCancel' ? 'quiet' : ''}" data-act="${act}">${btn}</button>` : ''); el.hidden = false; document.body.classList.add('recording'); };
+  const closeFace = () => { clearInterval(me.timer); el.hidden = true; document.body.classList.remove('recording'); if (R === me) R = null; };
+  // iPhone はマイクを開いている間、アプリの音を小さくする。だからお手本は必ずマイクを開く前に鳴らす
+  const listen = async () => {
+    if (!o.example) return;
+    face('<p class="big">お手本を聴く</p>', 'やめる', 'recCancel');
+    await wait(o.example() + 0.3);
+  };
   me.cancel = () => { me.off = true; Sound.stopAll(); if (me.open) Recorder.close(); closeFace(); };
   try {
-    await Recorder.open();
-    me.open = true;
-    if (!alive()) { Recorder.close(); return null; }
-    Sound.unlock();
-    if (o.example) {
-      face('<p class="big">お手本を聴く</p>', 'やめる', 'recCancel');
-      await wait(o.example() + 0.3);
+    await listen();
+    for (;;) {
+      if (!alive()) return null;
+      face('<p class="big">マイクを準備しています</p>', 'やめる', 'recCancel');
+      const asked = Date.now();
+      await Recorder.open();
+      if (!alive()) { Recorder.close(); return null; }
+      me.open = true;
+      // 「許可しますか？」に答えていて間が空いたら、マイクを閉じてお手本をもう一度
+      if (!o.example || me.again || Date.now() - asked < 2000) break;
+      Recorder.close(); me.open = false; me.again = true;
+      await listen();
     }
-    for (let i = 3; i && alive(); i--) { face(`<p class="t">${i}</p><p>${esc(o.hint)}</p>`, 'やめる', 'recCancel'); Sound.tick(); await wait(0.8); }
+    Sound.unlock();
+    for (let i = 3; i && alive(); i--) { face(`<p class="t">${i}</p><p>${esc(o.hint)}</p>`, 'やめる', 'recCancel'); Sound.tick(0.6); await wait(0.8); }
     if (!alive()) return null;
     const ended = new Promise(ok => { me.finish = ok; });
     Recorder.start(() => me.finish());
@@ -141,7 +152,7 @@ async function record(o) {
     const { blob, dur } = await Recorder.stop();
     me.open = false;
     if (!blob.size) throw new Error('empty');
-    const rec = await Store.addRec({ at: t0, dur, kind: o.kind, label: o.label, target: o.target ?? null }, blob);
+    const rec = await Store.addRec({ at: t0, dur, kind: o.kind, label: o.label, target: o.target ?? null, ...(o.song && { song: o.song }) }, blob);
     lastRec[rec.id] = rec;
     navigator.storage?.persist?.().catch(() => {});
     return rec;
@@ -163,7 +174,7 @@ function begin(course) {
   try { navigator.wakeLock?.request('screen').then(l => P ? P.lock = l : l.release(), () => {}); } catch {}
   show('practice');
 }
-function resetStep() { Object.assign(P, { ms: 0, last: performance.now(), paused: false, rang: false, cue: -1, cyc: -1, phase: '', drill: Logic.turn(P.day, 3), takes: 0, vowel: 'm' }); }
+function resetStep() { Object.assign(P, { ms: 0, last: performance.now(), paused: false, rang: false, cue: -1, cyc: -1, phase: '', drill: Logic.turn(P.day, 3), takes: 0, vowel: 'm', syl: 0 }); }
 const stepId = () => P.steps[P.i][0];
 const stepNum = () => P.steps[P.i][1];
 const stepSec = () => stepId() === 'breath' ? Logic.breathTotal(S.exhale, stepNum()) : stepNum();
@@ -206,7 +217,8 @@ function loop() {
 }
 
 /* 5音スケールの階段。どの画面でも同じ部品を使う */
-const stairs = () => `<div class="stairs">${Logic.FIVE.map(s => `<i style="height:${34 + s * 9}%">${{ 0: 'ド', 2: 'レ', 4: 'ミ', 5: 'ファ', 7: 'ソ' }[s]}</i>`).join('')}</div>`;
+const SYL = { m: ['ま', 'め', 'み', 'も', 'む'], n: ['な', 'ね', 'に', 'の', 'ぬ'] };
+const stairs = syl => `<div class="stairs">${Logic.FIVE.map(s => `<i style="height:${34 + s * 9}%">${{ 0: 'ド', 2: 'レ', 4: 'ミ', 5: 'ファ', 7: 'ソ' }[s]}${syl ? `<b>${syl}</b>` : ''}</i>`).join('')}</div>`;
 const lightStair = i => document.querySelectorAll('.stairs i').forEach((e, j) => e.classList.toggle('on', i === j));
 const keyStepper = () => `<div class="stepper"><button data-act="base" data-v="-1" aria-label="半音下げる">−</button><b id="key">${noteName(S.base)}</b><button data-act="base" data-v="1" aria-label="半音上げる">＋</button></div>`;
 
@@ -263,26 +275,26 @@ const BODY = {
   },
   vowel: {
     draw(el) {
-      const d = DRILLS[P.drill], syl = P.vowel === 'm' ? 'ま・め・み・も・む' : 'な・ね・に・の・ぬ';
+      const d = DRILLS[P.drill], syl = SYL[P.vowel][P.syl];
       el.innerHTML = `<div class="seg">${DRILLS.map((x, i) => `<button data-act="drill" data-v="${i}" class="${i === P.drill ? 'on' : ''}">${x.tab}</button>`).join('')}</div>
-        <p class="big">${d.scale ? syl : d.say}</p><p class="center sub">${d.tip}</p>
-        ${d.scale ? `${stairs()}<div class="seg"><button data-act="cons" data-v="m" class="${P.vowel === 'm' ? 'on' : ''}">ま行（はじめ）</button><button data-act="cons" data-v="n" class="${P.vowel === 'n' ? 'on' : ''}">な行（慣れたら）</button></div>` : '<div style="height:16px"></div>'}
+        ${d.scale ? `<div class="syl">${SYL[P.vowel].map((s, i) => `<button data-act="syl" data-v="${i}" class="${i === P.syl ? 'on' : ''}" aria-pressed="${i === P.syl}">${s}</button>`).join('')}</div>` : `<p class="big">${d.say}</p>`}<p class="center sub">${d.scale ? `9つの音を、ぜんぶ「${syl}」で歌う` : d.tip}</p>
+        ${d.scale ? `${stairs(syl)}<div class="seg"><button data-act="cons" data-v="m" class="${P.vowel === 'm' ? 'on' : ''}">ま行（はじめ）</button><button data-act="cons" data-v="n" class="${P.vowel === 'n' ? 'on' : ''}">な行（慣れたら）</button></div>` : '<div style="height:16px"></div>'}
         <div class="row"><button class="btn quiet" data-act="hear">${d.scale ? 'お手本' : noteName(S.base + d.off) + ' を聴く'}</button><button class="btn" data-act="drillRec">録音する</button></div>
-        <p class="center sub" style="margin-top:16px">アゴは水平か、少し下。喉で押さず、息に乗せる</p>`;
+        <p class="center sub" style="margin-top:16px">アゴは水平か、少し下。喉で押さず、息に乗せる</p><p class="center" style="margin-top:8px"><button class="btn quiet small" data-act="vowelSheet">母音のコツ</button></p>`;
     },
   },
   song: { draw: el => drawSong(el) },
 };
 function drawSong(el) {
-  el.innerHTML = `<p class="big">${esc(S.song || '課題曲')}</p><p class="center sub">${S.phrase ? esc(S.phrase) : '苦手な4〜8小節だけ'}</p>
-    ${S.song ? '' : '<p class="center" style="margin-top:10px"><button class="btn quiet small" data-act="settings">曲名を入れる</button></p>'}
+  el.innerHTML = `<p class="big">${esc(S.song || '課題曲')}</p><p class="center sub">${S.phrase ? esc(S.phrase) : '苦手な4〜8小節だけ'}</p>${S.breath ? `<p class="center sub">ブレス：${esc(S.breath)}</p>` : ''}
+    <p class="center" style="margin-top:10px"><button class="btn quiet small" data-act="songSheet">${S.song ? '曲のメモ' : '曲名を入れる'}</button></p>
     <div style="margin:26px 0 12px"><button class="btn" data-act="songRec">録音する</button></div><p class="center sub" id="once">終わったら、直すところを1つだけ選びます</p>`;
 }
 async function takeRec(o, opt = {}, after) {
   resume(); // 聴き返しで止まっていた時計を動かす
-  const step = P && P.i, rec = await record(o);
+  const step = P && P.i, from = view, rec = await record(o);
   if (!rec) return;
-  if (step !== (P && P.i)) return;
+  if (step !== (P && P.i) || from !== view) return; // 途中で画面が変わった（喉ボタンなど）
   after?.();
   Answer.open(rec, opt);
 }
@@ -331,8 +343,7 @@ function settingsSheet() {
   const rest = S.rests.at(-1)?.wd ?? '';
   const chk = (k, t, s) => `<label class="set"><span>${t}<small>${s}</small></span><input type="checkbox" data-set="${k}" ${S[k] ? 'checked' : ''}></label>`;
   sheet(`<div class="row" style="justify-content:space-between"><h2>設定</h2><button class="icon" data-act="closeSettings" aria-label="閉じる">${ICON.close}</button></div><div>
-    <label class="set"><span>課題曲</span><input type="text" data-set="song" maxlength="60" value="${esc(S.song)}" placeholder="曲名"></label>
-    <label class="set"><span>練習する所</span><input type="text" data-set="phrase" maxlength="60" value="${esc(S.phrase)}" placeholder="サビの前半 など"></label>
+    <div class="set"><span>課題曲<small>${S.song ? esc(S.song) : '未登録'}</small></span><button class="btn quiet small" data-act="songSheet">変更</button></div>
     <label class="set"><span>週1回の休養日</span><select id="restday"><option value="">なし</option>${WEEK.map((w, i) => `<option value="${i}" ${rest === i ? 'selected' : ''}>${w}曜日</option>`).join('')}</select></label>
     <div class="set"><span>練習の始まりの音</span>${keyStepper()}</div>
     <label class="set"><span>息を吐く長さ <b id="exhale">${S.exhale}</b>秒</span><input type="range" min="8" max="20" value="${S.exhale}" data-set="exhale"></label>
@@ -345,9 +356,10 @@ document.addEventListener('input', e => {
   if (el.id === 'ansSeek') return Answer.seek(+el.value);
   if (el.id === 'restday') S.rests = Logic.setRest(S.rests, today(), el.value === '' ? null : +el.value);
   else if (el.id === 'auto') return Piano.stop();
+  else if (el.id === 'mbeats') { S.mbeats = +el.value; Metro.dots(); }
   else if (k) S[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value.trim();
   else return;
-  if (k === 'bpm' || k === 'exhale') $('#' + k).textContent = S[k];
+  if (k === 'bpm' || k === 'exhale' || k === 'mbpm') $('#' + k).textContent = S[k];
   Sound.volume(); Store.saveSettings();
 });
 
@@ -363,7 +375,9 @@ const ACT = {
   },
   go(v) { begin(v); },
   settings: settingsSheet,
+  songSheet, vowelSheet,
   closeSettings() {
+    if (S.song && !S.since) { S.since = today(); Store.saveSettings(); }
     closeSheet();
     if (view !== 'practice') return show(view);
     if (!P.takes) BODY[stepId()].draw($('#body')); // 録音したあとは、画面の録音を消さない
@@ -387,17 +401,21 @@ const ACT = {
   night(v) { S.night = v === '1'; Sound.stopAll(); Sound.volume(); Store.saveSettings(); drawStep(); },
   guide() { S.guide = !S.guide; Sound.stopAll(); Store.saveSettings(); $('[data-act=guide]').textContent = 'ガイド音：' + (S.guide ? 'あり' : 'なし'); },
   drill(v) { P.drill = +v; Sound.stopAll(); Recorder.halt(); BODY.vowel.draw($('#body')); },
+  syl(v) { P.syl = +v; Sound.stopAll(); BODY.vowel.draw($('#body')); },
   cons(v) { P.vowel = v; BODY.vowel.draw($('#body')); },
   hear() { Recorder.halt(); Sound.stopAll(); example(DRILLS[P.drill])(); },
   drillRec() {
     const d = DRILLS[P.drill], m = S.base + d.off;
-    takeRec({ kind: 'drill' + P.drill, label: d.tab + '（' + noteName(m) + '）', target: m, example: example(d), hint: d.scale ? '1往復だけ。アゴは水平に' : d.say, max: 30 }, { again: ACT.drillRec });
+    const syl = SYL[P.vowel][P.syl];
+    takeRec({ kind: 'drill' + P.drill, label: d.tab + '（' + (d.scale ? syl + '・' : '') + noteName(m) + '）', target: m, example: example(d),
+      say: d.scale ? `<p>ぜんぶ「${syl}」で、1往復</p>${stairs(syl)}` : `<p class="big">${d.say}</p><p>${d.tip}</p>`, hint: 'アゴは水平に', max: 30 },
+    { again: ACT.drillRec, next: d.scale && P.syl < 4 && [`次は「${SYL[P.vowel][P.syl + 1]}」`, () => { ACT.syl(P.syl + 1); ACT.drillRec(); }] });
   },
   // 課題曲は2回まで。1回目のあとに選んだ1点だけを意識して、もう1回
   songRec() {
     if (P.takes >= 2) return;
     const second = P.takes === 1;
-    takeRec({ kind: 'song', label: S.song || '課題曲', hint: second && P.point ? P.point[1] : 'アゴは水平に', max: 90 },
+    takeRec({ kind: 'song', label: songName(), song: songName(), say: songSay(), hint: second && P.point ? P.point[1] : 'アゴは水平に', max: 90 },
       second ? { last: true, was: P.point } : { again: ACT.songRec, must: true, onPoint: p => { P.point = p; } },
       () => {
         P.takes++;
@@ -406,9 +424,11 @@ const ACT = {
         else { b.hidden = true; $('#once').textContent = '今日はここまで。よくできました'; }
       });
   },
+  ...MORE,
   freeRec() { takeRec({ kind: 'free', label: '自由録音', hint: 'アゴは水平に', max: 600 }, { again: ACT.freeRec }); },
   see(v, el) { const r = lastRec[el.closest('.rec').dataset.id]; if (r) Answer.open(r, { list: true }); },
   ansClose() { const list = Answer.fromList(); Answer.close(); if (list) VIEWS.records(); },
+  ansNext() { const f = Answer.next(); Answer.close(); f?.(); },
   ansAgain() { const f = Answer.again(); Answer.close(); f?.(); },
   ansPlay() { Answer.play(); },
   point(v) { Answer.choose(+v); },
@@ -418,7 +438,8 @@ const ACT = {
     if (!el.classList.contains('sure')) { el.classList.add('sure'); el.textContent = '消す？'; setTimeout(() => { el.classList.remove('sure'); el.textContent = '削除'; }, 3000); return; }
     const c = el.closest('.rec'); Recorder.halt();
     await Store.delRec(c.dataset.id); c.remove();
-    if (!$('.rec')) VIEWS.records();
+    delete lastRec[c.dataset.id];
+    VIEWS.records();
   },
   oct(v) { Piano.stop(); Piano.low = clamp(Piano.low + v * 12, 36, 72); Piano.draw(); },
   root(v) { Piano.stop(); Piano.sel = clamp(Piano.sel + +v, 36, 77); Piano.mark(); },
@@ -440,13 +461,14 @@ const ACT = {
 const example = d => () => d.scale ? Sound.scale(S.base + d.off, S.bpm) : Sound.note(S.base + d.off, 2);
 
 document.addEventListener('click', e => {
-  Sound.unlock();
+  // スキマ時間は、ほかのアプリの音楽を止めないように、音の準備をしない
+  if (view !== 'gap') Sound.unlock();
   const b = e.target.closest('[data-act]');
   if (b) ACT[b.dataset.act](b.dataset.v, b);
 });
 // 画面を消した・別アプリに移ったら、練習は一時停止、録音はそこまでを保存
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (R?.on) R.finish(); else R?.cancel?.(); Piano.stop(); pause(); return; }
+  if (document.hidden) { Metro.stop(); if (R?.on) R.finish(); else R?.cancel?.(); Piano.stop(); pause(); return; }
   if (P) try { navigator.wakeLock?.request('screen').then(l => P ? P.lock = l : l.release(), () => {}); } catch {}
 });
 

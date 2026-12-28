@@ -1,8 +1,8 @@
 // 電波がなくても開けるように、アプリ一式を端末に置いておく。VERSION は publish.sh が書き換える
-const VERSION = '20261228-204702';
+const VERSION = '20261228-205901';
 const CACHE = 'voice-trainer-' + VERSION;
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'icons/512.png',
-  'js/logic.js', 'js/data.js', 'js/store.js', 'js/sound.js', 'js/recorder.js', 'js/pitch.js', 'js/answer.js', 'js/figures.js', 'js/app.js'];
+  'js/logic.js', 'js/data.js', 'js/store.js', 'js/sound.js', 'js/recorder.js', 'js/pitch.js', 'js/answer.js', 'js/more.js', 'js/figures.js', 'js/app.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

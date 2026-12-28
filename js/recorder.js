@@ -49,7 +49,7 @@ const Recorder = (() => {
   async function toggle(r, cb) {
     if (current === r.id) { audio.paused ? await audio.play() : audio.pause(); return; }
     halt();
-    Sound.stopAll();
+    Sound.stopAll(); Metro.stop();
     current = r.id; onChange = cb;
     const blob = await Store.getAudio(r);
     if (current !== r.id) return;

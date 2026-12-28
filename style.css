@@ -76,7 +76,7 @@ body.practice main { padding-bottom: calc(var(--sab) + var(--throat) + 100px); }
 .seg button { min-height: 44px; border-radius: 18px; font-size: 14px; color: var(--sub); } .seg .on { background: var(--accent); color: var(--on); font-weight: 700; }
 .stairs { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; height: 130px; align-items: end; margin: 14px 0; }
 .stairs i { background: var(--card); border-radius: 8px; font-style: normal; font-size: 13px; text-align: center; padding-top: 5px; } .stairs .on { background: var(--accent); color: var(--on); }
-.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; } .stepper button { width: 48px; height: 48px; border-radius: 50%; background: var(--card); font-size: 24px; line-height: 1; } .stepper b { font-size: 20px; min-width: 92px; text-align: center; }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; } .stepper button { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--card); font-size: 24px; line-height: 1; } .stepper b { font-size: 20px; min-width: 92px; text-align: center; }
 .big { font-size: 26px; font-weight: 700; line-height: 1.4; text-align: center; margin: 18px 0 6px; }
 
 /* 鍵盤 */
@@ -115,7 +115,7 @@ body.practice .sheet > div, body.plain .sheet > div { padding-bottom: calc(var(-
 .course { grid-template-columns: 92px 1fr; } .course b { font-size: 46px; white-space: nowrap; } .course small { font-size: 20px; margin-left: 2px; } .course.ume { min-height: 130px; } .course.take { min-height: 200px; }
 #ans { position: fixed; inset: 0; z-index: 15; background: var(--bg); overflow-y: auto; }
 #ans .in { max-width: 520px; margin: auto; display: grid; gap: 14px; padding: calc(var(--sat) + 18px) 18px calc(var(--sab) + var(--throat) + 24px); }
-.answering #controls, .answering #tabs { display: none; }
+:is(.answering, .recording) :is(#controls, #tabs) { display: none; }
 #ans .top { margin: 0; }
 .graph { width: 100%; height: 230px; display: block; touch-action: pan-y; }
 .gl { stroke: var(--line); } .graph text { font-size: 12px; fill: var(--sub); } .graph .hit { fill: var(--ink); font-weight: 700; }
@@ -123,3 +123,24 @@ body.practice .sheet > div, body.plain .sheet > div { padding-bottom: calc(var(-
 .verdict { font-size: 14px; color: var(--sub); min-height: 48px; } .verdict b { display: block; font-size: 19px; color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--card); font-size: 15px; } .chips [aria-checked=true] { background: var(--accent); color: var(--on); font-weight: 700; }
 .rec .see { grid-column: 1 / 3; justify-self: start; min-height: 44px; color: var(--accent); font-weight: 700; font-size: 15px; } .rec .tag { grid-column: 1 / -1; font-size: 13px; color: var(--sub); } .rec .tag:empty { display: none; }
+
+/* 発音の表示（録音中も出したまま） */
+.saying { width: min(100%, 420px); } .saying .big { margin: 0 0 6px; font-size: 30px; } .over:has(.saying) .t { font-size: 40px; } .over:has(.saying) .btn { margin-top: 10px; }
+.stairs b { display: block; font-size: 19px; line-height: 1.3; } #body .stairs:has(b) { height: 158px; } .saying .stairs { height: 170px; width: min(88vw, 400px); }
+.syl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0 8px; } .syl button { min-height: 52px; border-radius: 16px; background: var(--card); font-size: 22px; } .syl .on { background: var(--accent); color: var(--on); font-weight: 700; }
+
+/* カレンダー・聴き比べ */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 8px; text-align: center; } .cal small { color: var(--sub); }
+.cal i, .legend i { font-style: normal; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; margin: auto; font-size: 15px; border: 1.5px solid transparent; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; } .legend span { display: flex; align-items: center; gap: 6px; } .legend i { width: 18px; height: 18px; margin: 0; }
+:is(.cal, .legend) .take { background: var(--take); color: #2c1c27; } :is(.cal, .legend) .ume { background: var(--ume); color: #2c1c27; } :is(.cal, .legend) .matsu { background: var(--matsu); color: #fff; }
+:is(.cal, .legend) .part { background: linear-gradient(0deg, var(--ume) 50%, transparent 50%); border-color: var(--ume); } :is(.cal, .legend, .week) .gap { border: 2px solid var(--take); } :is(.cal, .legend) .rest { border: 1.5px dashed var(--sub); } :is(.cal, .legend) .throat { border: 4px double var(--accent); }
+.cal .now i { outline: 2px solid var(--ink); outline-offset: 1px; } .stepper button:disabled { opacity: .3; }
+.cmp { display: grid; gap: 6px; } .rec { grid-template-columns: 48px 1fr auto; } .rec .see { grid-column: 1 / 3; } .rec .pin { grid-column: 1 / -1; justify-self: start; min-height: 44px; font-size: 13px; color: var(--sub); } .cmp .del, .cmp .pin { display: none; }
+
+/* スキマ時間・母音・メトロノーム */
+.gapbtn { width: 100%; margin-top: 10px; min-height: 64px; border-radius: 22px; background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 22px; text-align: left; } .gapbtn span { font-size: 13px; color: var(--sub); }
+.vow { border-bottom: 1px solid var(--line); } .vow summary { display: flex; align-items: center; gap: 16px; min-height: 68px; cursor: pointer; list-style: none; line-height: 1.45; } .vow summary::-webkit-details-marker { display: none; } .vow summary b { font-size: 30px; color: var(--accent); flex: none; } .vow p { padding: 0 0 12px 46px; } .vow small { display: block; font-size: 13px; color: var(--sub); }
+.flash { width: 170px; height: 170px; border-radius: 50%; margin: 18px auto 12px; display: grid; place-items: center; background: var(--card); } .flash b { font-size: 54px; font-variant-numeric: tabular-nums; } .flash.hit { background: var(--take); color: #2c1c27; } .flash.hit.top { background: var(--ume); }
+.dots { display: flex; justify-content: center; gap: 12px; height: 16px; margin-bottom: 14px; } .dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--line); } .dots .on { background: var(--accent); }
+.set input[type=date] { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; width: 56%; font-size: 16px; }

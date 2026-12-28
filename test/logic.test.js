@@ -29,4 +29,8 @@ for (const k in COURSES) for (const ex of [8, 15, 20]) {
   const s = COURSES[k].steps.reduce((a, [id, n]) => a + (id === 'breath' ? L.breathTotal(ex, n) : n), 0) / 60;
   eq(Math.abs(s - COURSES[k].min) <= 0.7, true, COURSES[k].min + '分コースの時間 ' + s);
 }
+// カレンダーとスキマ時間
+eq(L.month(2027, 2).length, 1 + 28, '2027年2月は月曜始まり'); eq(L.month(2026, 12)[2], '2026-12-01', '2026年12月1日は火曜'); eq(L.month(2028, 2).at(-1), '2028-02-29', 'うるう年の月末');
+eq(L.daysBetween('2026-12-28', '2027-01-27'), 30, '日数');
+eq(L.streak({ '2026-12-28': { course: 'gap' }, '2026-12-27': c }, [], D), 2, 'スキマ時間も連続に数える'); eq(L.addCourse({ course: 'part' }, 'gap').course, 'part', 'スキマは上書きしない');
 print(ng ? ng + '件 失敗' : n + '件 すべて合格'); if (ng) quit(1);
